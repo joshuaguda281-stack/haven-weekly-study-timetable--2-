@@ -18,3 +18,12 @@ View your app in Free AI Studio: https://free-ai.studio/apps/160b3ad9-8764-4758-
 2. Set the `FREE_AI_API_KEY` in [.env.local](.env.local) to your Free AI API key
 3. Run the app:
    `npm run dev`
+
+## Run with Docker
+
+1. Create your env file: `cp .env.example .env.local` and set `FREE_AI_API_KEY`.
+2. Build and start the container:
+   `docker compose up --build -d`
+3. Open http://localhost:3000
+
+To stop: `docker compose down`. To rebuild after code changes: `docker compose up --build -d` again.

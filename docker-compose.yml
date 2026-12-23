@@ -1,0 +1,12 @@
+services:
+  study-timetable:
+    build: .
+    image: haven-study-timetable
+    container_name: haven-study-timetable
+    ports:
+      - "3000:3000"
+    env_file:
+      # Create this file (see .env.example) and set FREE_AI_API_KEY
+      # for the AI Coach, Flashcards, and Code Sandbox features.
+      - .env.local
+    restart: unless-stopped
