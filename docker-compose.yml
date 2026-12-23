@@ -6,7 +6,8 @@ services:
     ports:
       - "3000:3000"
     env_file:
-      # Create this file (see .env.example) and set FREE_AI_API_KEY
-      # for the AI Coach, Flashcards, and Code Sandbox features.
-      - .env.local
+      # Optional: Compose does not fail when the file is missing. Create it
+      # (see .env.example) and set FREE_AI_API_KEY to enable the AI features.
+      - path: .env.local
+        required: false
     restart: unless-stopped

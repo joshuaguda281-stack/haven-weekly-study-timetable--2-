@@ -355,6 +355,7 @@ export default function App() {
   const [aiCourseId, setAiCourseId] = useState<string>('thermo');
   const [aiPromptType, setAiPromptType] = useState<'tutor' | 'quiz' | 'summary'>('tutor');
   const [aiResult, setAiResult] = useState<string>('');
+  const [aiConfigured, setAiConfigured] = useState<boolean>(true);
 
   // Flashcards Review Mode State
   const [isFlashcardModalOpen, setIsFlashcardModalOpen] = useState<boolean>(false);
@@ -443,6 +444,10 @@ export default function App() {
       }
     }
     loadData();
+    fetch('/api/ai/status')
+      .then(r => r.json())
+      .then(d => setAiConfigured(Boolean(d?.configured)))
+      .catch(() => setAiConfigured(true));
   }, []);
 
   const saveStateToBackend = async (newSessions: StudySession[], newFocus: string, newCourses: Course[], newHabits = dailyHabits, newStreak = studyStreak) => {
@@ -771,7 +776,11 @@ export default function App() {
         })
       });
       const data = await res.json();
-      if (data.flashcards && Array.isArray(data.flashcards)) {
+      if (data.error) {
+        setFlashcards([
+          { question: 'AI flashcards are unavailable right now.', answer: data.error, hint: 'Set FREE_AI_API_KEY in .env.local, restart the server, then try again.' }
+        ]);
+      } else if (data.flashcards && Array.isArray(data.flashcards)) {
         setFlashcards(data.flashcards);
       } else {
         setFlashcards([
@@ -780,7 +789,7 @@ export default function App() {
       }
     } catch (err) {
       setFlashcards([
-        { question: `Failed to load AI flashcards.`, answer: `Please check your network connection and try again.`, hint: `Ensure FREE_AI_API_KEY is configured.` }
+        { question: 'Could not reach the AI flashcards service.', answer: (err as any)?.message || 'Network request failed.', hint: 'Make sure the server is running and FREE_AI_API_KEY is set.' }
       ]);
     } finally {
       setFlashcardLoading(false);
@@ -1941,7 +1950,7 @@ export default function App() {
                     className="min-h-[46px] px-6 bg-[#356968] hover:bg-[#1f4040] text-white font-semibold rounded-[8px] shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 mt-2"
                   >
                     {flashcardLoading ? <RefreshCw className="animate-spin" size={18} /> : <Sparkles size={18} />}
-                    {flashcardLoading ? 'Generating AI Flashcards…' : 'Generate AI Flashcards'}
+                    {flashcardLoading ? 'Generating AI Flashcards…' : aiConfigured ? 'Generate AI Flashcards' : 'Generate (needs API key)'}
                   </button>
                 </div>
               ) : flashcardFinished ? (
@@ -2044,7 +2053,7 @@ export default function App() {
                     <Sparkles size={22} />
                   </div>
                   <div>
-                    <h3 className="font-['Outfit'] font-semibold text-lg text-[#23272a]">Free AI Study Coach</h3>
+                    <h3 className="font-['Outfit'] font-semibold text-lg text-[#23272a]">AI Study Coach</h3>
                     <p className="text-xs text-[#5c6468]">Active recall quizzes &amp; spaced repetition tutoring</p>
                   </div>
                 </div>
@@ -2088,11 +2097,16 @@ export default function App() {
                 className="min-h-[46px] px-6 bg-[#4f6b53] hover:bg-[#3e6b48] text-white font-semibold rounded-[8px] shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
               >
                 {aiLoading ? <RefreshCw className="animate-spin" size={18} /> : <Sparkles size={18} />}
-                {aiLoading ? 'Consulting Free AI Professor…' : 'Generate AI Study Insights'}
+                {aiLoading ? 'Consulting the AI Professor…' : aiConfigured ? 'Generate AI Study Insights' : 'Generate (needs API key)'}
               </button>
 
               <div className="flex-1 min-h-[220px] max-h-[350px] overflow-y-auto bg-[#f5f6f5] border border-[#dde2df] rounded-[8px] p-5 text-sm text-[#23272a] whitespace-pre-wrap leading-relaxed shadow-inner">
-                {aiLoading ? 'Consulting Free AI professor model…' : (aiResult || 'Select a course and study type above, then click Generate to receive tailored active recall questions or summaries.')}
+                {aiLoading ? 'Consulting the AI professor model…' : (aiResult || 'Select a course and study type above, then click Generate to receive tailored active recall questions or summaries.')}
+              {!aiConfigured && !aiLoading && (
+                <span className="block mt-4 p-3 bg-[#f7eae8] border border-[#a63d32] rounded-[6px] text-xs text-[#a63d32]">
+                  AI is not configured. Set FREE_AI_API_KEY in .env.local (key from https://aistudio.google.com/apikey) and restart the server or Docker container.
+                </span>
+              )}
               </div>
 
               <div className="flex justify-end pt-3 border-t border-[#dde2df]">
@@ -2295,11 +2309,11 @@ export default function App() {
                 className="min-h-[46px] px-6 bg-[#3c5a6e] hover:bg-[#2a4152] text-white font-semibold rounded-[8px] shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
               >
                 {sandboxLoading ? <RefreshCw className="animate-spin" size={18} /> : <Code size={18} />}
-                {sandboxLoading ? 'Analyzing Code via Free AI… Analyzing Code via Free AI…' : 'Run AI Code Grader & Security Check'}
+                {sandboxLoading ? 'Analyzing code with AI…' : 'Run AI Code Grader & Security Check'}
               </button>
 
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-semibold text-[#5c6468]">AI Grader Feedback &amp; Suggestions</span>
+                <span className="text-xs font-semibold text-[#5c6468]">AI Grader Feedback &amp; Suggestions{!aiConfigured && ' (set FREE_AI_API_KEY in .env.local to enable)'}</span>
                 <div className="min-h-[160px] max-h-[250px] overflow-y-auto bg-[#f5f6f5] border border-[#dde2df] rounded-[8px] p-4 text-xs text-[#23272a] whitespace-pre-wrap leading-relaxed font-mono">
                   {sandboxLoading ? 'Evaluating code syntax, algorithms, and security vulnerabilities…' : (sandboxFeedback || 'Click "Run AI Code Grader" above to test your script against automated mentorship and grading.')}
                 </div>

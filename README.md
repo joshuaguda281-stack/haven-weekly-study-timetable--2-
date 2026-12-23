@@ -15,7 +15,7 @@ View your app in Free AI Studio: https://free-ai.studio/apps/160b3ad9-8764-4758-
 
 1. Install dependencies:
    `npm install`
-2. Set the `FREE_AI_API_KEY` in [.env.local](.env.local) to your Free AI API key
+2. Set the `FREE_AI_API_KEY` in [.env.local](.env.local) to your Gemini API key (get one at https://aistudio.google.com/apikey). Copy [.env.example](.env.example) to `.env.local` as a starting point. This key powers the AI Study Coach, AI Flashcards, and AI Code Grader. `GEMINI_API_KEY` and `GOOGLE_API_KEY` are also accepted.
 3. Run the app:
    `npm run dev`
 
