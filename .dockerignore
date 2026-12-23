@@ -1,0 +1,14 @@
+node_modules
+dist
+build
+.git
+.aistudio
+.kiro
+.env
+.env.*
+!.env.example
+data_app_state.json
+*.log
+coverage
+.DS_Store
+docker-compose.yml
