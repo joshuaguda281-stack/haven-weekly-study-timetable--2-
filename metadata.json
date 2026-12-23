@@ -1,0 +1,6 @@
+{
+  "name": "Haven Weekly Study Timetable",
+  "description": "An interactive, spaced and interleaved weekly study timetable with curriculum checklists, focus timer, and AI study coach powered by free AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_FREE_AI_API"]
+}

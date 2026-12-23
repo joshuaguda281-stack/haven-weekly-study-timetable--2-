@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="haven">
+<title>Weekly Study Timetable — Spaced &amp; Interleaved Schedule</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Haven palette & core tokens */
+  --background: #f5f6f5;
+  --surface-container-low: #ffffff;
+  --surface-container: #e3ebe2;
+  --surface-container-high: #dbe2dd;
+
+  --on-surface: #23272a;
+  --on-surface-variant: #5c6468;
+
+  --outline: #c9d0cc;
+  --outline-variant: #dde2df;
+
+  --primary: #3c5a6e;
+  --on-primary: #ffffff;
+  --primary-container: #e2e9ee;
+  --on-primary-container: #2a4152;
+  --secondary: #4f6b53;
+  --tertiary: #5f7c63;
+  --error: #a63d32;
+  --on-error: #ffffff;
+
+  --data-1: #3c5a6e;
+  --data-2: #5f7c63;
+  --data-3: #a8694a;
+  --data-4: #8a7a68;
+  --data-context: #c3cac6;
+
+  --font-headline: 'Outfit', sans-serif;
+  --font-body: 'Hanken Grotesk', sans-serif;
+  --font-label: 'Outfit', sans-serif;
+
+  --rounded: 0.375rem;
+  --rounded-lg: 0.5rem;
+  --rounded-full: 9999px;
+
+  --hairline: 1px solid var(--outline-variant);
+  --hairline-control: 1px solid var(--outline);
+  --elevation: none;
+
+  /* 2. Course & track muted tokens (Haven-harmonized, AA contrast) */
+  --track-thermo: #3c5a6e;
+  --track-thermo-bg: #e7eef3;
+  --track-thermo-ink: #243947;
+
+  --track-metab: #4f6b53;
+  --track-metab-bg: #e6efe7;
+  --track-metab-ink: #293e2c;
+
+  --track-stereo: #8b603d;
+  --track-stereo-bg: #f3ece5;
+  --track-stereo-ink: #4f341e;
+
+  --track-spec: #5c5379;
+  --track-spec-bg: #eceaf3;
+  --track-spec-ink: #342e48;
+
+  --track-biolab: #356968;
+  --track-biolab-bg: #e4efef;
+  --track-biolab-ink: #1f4040;
+
+  --track-cisco: #93463d;
+  --track-cisco-bg: #f4e8e6;
+  --track-cisco-ink: #572520;
+
+  --track-ai: #475b78;
+  --track-ai-bg: #e8ecf3;
+  --track-ai-ink: #273549;
+
+  --track-meta: #5c6468;
+  --track-meta-bg: #ecefed;
+  --track-meta-ink: #2e3437;
+
+  --track-custom: #6f5e4d;
+  --track-custom-bg: #efece8;
+  --track-custom-ink: #3f352a;
+
+  /* 3. Shared semantic, scale, spacing & motion tokens */
+  --positive: #3e6b48;
+  --positive-bg: #e3ebe2;
+  --warning: #8f6124;
+  --warning-bg: #f5efe3;
+  --error-bg: #f7eae8;
+  --focus: #3c5a6e;
+
+  --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; }
+
+.page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: 1360px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Haven defining treatments */
+.headline {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--on-surface);
+  margin: 0;
+}
+.headline b, .headline strong { font-weight: 600; }
+
+.panel {
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--elevation);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  text-transform: none;
+  color: var(--on-surface-variant);
+}
+
+.caption-sage {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: var(--secondary);
+  margin: var(--space-xs) 0 0 0;
+}
+
+.section-divide {
+  border-top: var(--hairline);
+  padding-top: var(--space-xl);
+  margin-top: var(--space-md);
+}
+
+/* Focus rings */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Header block */
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: var(--hairline);
+}
+.header-copy {
+  max-width: 65ch;
+}
+.header-kicker {
+  display: inline-block;
+  margin-bottom: var(--space-xs);
+}
+.header-title {
+  font-size: var(--display-size);
+}
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Buttons (Haven 6px radius, no shadow) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  border: var(--hairline-control);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-container-high);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--on-primary-container);
+  border-color: var(--on-primary-container);
+}
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--on-surface-variant);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+.btn-danger-outline {
+  color: var(--error);
+  border-color: var(--outline);
+}
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--error-bg);
+}
+.btn-sm {
+  min-height: 34px;
+  padding: 0 var(--space-sm);
+  font-size: 0.8125rem;
+}
+.btn-icon {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+}
+
+/* Key Figure Metrics Row (asymmetric grid) */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.1fr);
+  gap: var(--space-md);
+}
+.metric-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+.metric-value {
+  font-family: var(--font-headline);
+  font-weight: 500;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+  margin-top: var(--space-xs);
+}
+.metric-value-sm {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--outline-variant);
+  border-radius: var(--rounded-full);
+  overflow: hidden;
+  margin-top: var(--space-xs);
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: var(--rounded-full);
+  transition: width var(--dur-short) var(--ease-out);
+}
+.progress-fill-sage {
+  background: var(--tertiary);
+}
+
+/* Saturday Focus Toggle inside Metric Tile */
+.seg-toggle {
+  display: inline-flex;
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 2px;
+  gap: 2px;
+  margin-top: var(--space-xs);
+}
+.seg-btn {
+  flex: 1 1 0;
+  min-height: 32px;
+  padding: 0 var(--space-sm);
+  border: none;
+  border-radius: calc(var(--rounded) - 2px);
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.seg-btn.is-active {
+  background: var(--surface-container-low);
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--outline);
+}
+
+/* Status / Undo banner */
+.status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  border: var(--hairline);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font-size: 0.875rem;
+}
+.status-banner.is-hidden {
+  display: none;
+}
+.status-banner.is-error {
+  background: var(--error-bg);
+  color: var(--error);
+}
+.status-banner.is-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+/* Inline Session Composer / Editor Panel */
+.composer-panel {
+  border-left: 3px solid var(--primary);
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.composer-panel.is-hidden {
+  display: none;
+}
+.composer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.composer-title {
+  font-size: var(--subhead-size);
+}
+.composer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-md);
+  align-items: end;
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.field-group-wide {
+  grid-column: span 2;
+}
+.field-input, .field-select {
+  width: 100%;
+  min-height: 42px;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--surface-container-low);
+  border: var(--hairline-control);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+  font-size: 0.9375rem;
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+.field-select {
+  padding-right: var(--space-lg);
+}
+.field-input:focus, .field-select:focus {
+  border-color: var(--primary);
+}
+.composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: var(--hairline);
+}
+.form-error {
+  color: var(--error);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Filter & Allocation Strip */
+.toolbar-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.toolbar-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+}
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: center;
+}
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--rounded-full);
+  border: var(--hairline);
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.filter-pill:hover {
+  background: var(--surface-container-high);
+}
+.filter-pill.is-active {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-color: var(--primary);
+}
+.course-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--rounded-full);
+  flex-shrink: 0;
+}
+.view-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Allocation Stacked Bar */
+.allocation-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: var(--hairline);
+}
+.allocation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.allocation-bar {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  border-radius: var(--rounded);
+  overflow: hidden;
+  background: var(--outline-variant);
+  gap: 2px;
+}
+.allocation-seg {
+  height: 100%;
+  transition: width var(--dur-short) var(--ease-out);
+}
+.allocation-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+.alloc-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Weekly Grid Timetable */
+.timetable-shell {
+  padding: var(--space-md);
+}
+.week-grid {
+  display: grid;
+  grid-template-columns: 118px repeat(7, minmax(0, 1fr));
+  gap: var(--space-sm);
+  align-items: stretch;
+}
+.grid-col-header {
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: 2px solid var(--outline-variant);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+.grid-col-header.is-today {
+  border-bottom-color: var(--primary);
+}
+.day-name {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--on-surface);
+}
+.day-hours {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+}
+
+.time-rail-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-sm) var(--space-xs);
+  border-right: var(--hairline);
+}
+.time-block-name {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--on-surface);
+}
+.time-block-range {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+/* Break Separator Row */
+.break-row-label {
+  grid-column: 1 / 2;
+  display: flex;
+  align-items: center;
+  padding: var(--space-xs);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  color: var(--secondary);
+  border-right: var(--hairline);
+}
+.break-row-band {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-xs) var(--space-md);
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+.break-row-band.is-hidden {
+  display: none;
+}
+
+/* Slot Cell */
+.slot-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-height: 128px;
+  padding: var(--space-xs);
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.slot-cell.is-drag-over {
+  background: var(--primary-container);
+  border-color: var(--primary);
+}
+
+/* Session Card inside Slot */
+.session-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  flex: 1 1 auto;
+  padding: var(--space-sm);
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-left-width: 3px;
+  border-radius: var(--rounded);
+  transition: opacity var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  cursor: grab;
+}
+.session-card:active {
+  cursor: grabbing;
+}
+.session-card.is-dimmed {
+  opacity: 0.25;
+}
+.session-card.is-completed {
+  background: var(--surface-container);
+}
+.session-card.is-completed .session-title {
+  text-decoration: line-through;
+  color: var(--on-surface-variant);
+}
+.session-card.is-skipped {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.session-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4px;
+}
+.course-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--rounded-full);
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.25;
+  max-width: 100%;
+}
+.hours-badge {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+  flex-shrink: 0;
+}
+
+.session-title {
+  font-family: var(--font-headline);
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  color: var(--on-surface);
+  margin: 2px 0 0 0;
+  word-break: break-word;
+}
+.session-meta {
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+  line-height: 1.3;
+}
+.session-time-custom {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.session-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: var(--space-xs);
+  padding-top: var(--space-xs);
+  border-top: var(--hairline);
+}
+.check-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 2px 6px;
+  border-radius: var(--rounded);
+  border: var(--hairline);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.check-btn:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+.check-btn.is-checked {
+  background: var(--positive-bg);
+  color: var(--positive);
+  border-color: var(--secondary);
+}
+.card-mini-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0 5px;
+  border-radius: var(--rounded);
+  border: none;
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.mini-btn:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+.mini-btn.is-delete:hover {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+/* Empty / Rest Slot */
+.empty-slot {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  flex: 1 1 auto;
+  padding: var(--space-sm);
+  gap: var(--space-xs);
+  border-radius: var(--rounded);
+}
+.empty-slot.is-rest {
+  background: var(--surface-container);
+}
+.empty-slot-label {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--secondary);
+}
+.empty-add-btn {
+  min-height: 30px;
+  padding: 2px 8px;
+  border-radius: var(--rounded);
+  border: var(--hairline-control);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.empty-add-btn:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+/* Extra / Custom Sessions strip inside a day */
+.slot-add-inline {
+  align-self: flex-end;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  min-height: 24px;
+}
+
+/* Day Agenda View */
+.agenda-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.agenda-view.is-hidden, .week-view.is-hidden {
+  display: none;
+}
+.agenda-day-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  border-bottom: var(--hairline);
+  padding-bottom: var(--space-sm);
+}
+.agenda-day-tab {
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  background: var(--background);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.agenda-day-tab.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.agenda-slots-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.agenda-slot-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: stretch;
+  padding: var(--space-sm);
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+}
+.agenda-break-row {
+  padding: var(--space-xs) var(--space-md);
+  background: var(--surface-container);
+  border-radius: var(--rounded);
+  font-size: 0.8125rem;
+  color: var(--secondary);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Lower Reference Workspace (2-column asymmetric) */
+.lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+.sub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  border-bottom: var(--hairline);
+  margin-bottom: var(--space-md);
+}
+.sub-tab {
+  padding: var(--space-sm) 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.sub-tab.is-active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.checklist-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+  border-top: var(--hairline);
+}
+.checklist-item:first-child {
+  border-top: none;
+}
+.checklist-checkbox {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.checklist-text {
+  flex: 1 1 auto;
+}
+.checklist-title {
+  font-weight: 500;
+  color: var(--on-surface);
+  font-size: 0.9375rem;
+}
+.checklist-title.is-done {
+  text-decoration: line-through;
+  color: var(--on-surface-variant);
+}
+.checklist-sub {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+
+.course-focus-row {
+  display: grid;
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: center;
+  padding: var(--space-sm) 0;
+  border-top: var(--hairline);
+}
+.course-focus-row:first-child {
+  border-top: none;
+}
+
+.custom-course-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 140px) auto;
+  gap: var(--space-sm);
+  align-items: end;
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: var(--hairline);
+}
+
+/* Evidence Guide cards */
+.guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.guide-item {
+  padding-bottom: var(--space-md);
+  border-bottom: var(--hairline);
+}
+.guide-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.guide-item h3 {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 0 0 var(--space-xs) 0;
+  color: var(--on-surface);
+}
+.guide-item p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--on-surface-variant);
+  max-width: 65ch;
+}
+
+.app-footer {
+  border-top: var(--hairline);
+  padding-top: var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+
+/* Responsive rules */
+@media (max-width: 1120px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .week-grid {
+    grid-template-columns: 1fr;
+  }
+  .time-rail-cell, .break-row-label, .break-row-band, .grid-col-header {
+    display: none;
+  }
+  /* On narrower viewports, automatically show stacked day-by-day cards inside week-view */
+  .mobile-day-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+}
+
+@media (min-width: 1121px) {
+  .mobile-week-stack {
+    display: none;
+  }
+}
+
+@media (max-width: 1120px) {
+  .desktop-week-grid {
+    display: none;
+  }
+  .mobile-week-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+}
+
+@media (max-width: 860px) {
+  .lower-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-sm);
+    gap: var(--space-md);
+  }
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  .field-group-wide {
+    grid-column: span 1;
+  }
+  .agenda-slot-row {
+    grid-template-columns: 1fr;
+  }
+  .course-focus-row {
+    grid-template-columns: 1fr;
+  }
+  .custom-course-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-copy">
+      <span class="label header-kicker">Spaced &amp; interleaved weekly planner</span>
+      <h1 class="headline header-title">Weekly Study <strong>Timetable</strong></h1>
+      <p class="caption-sage">Three 2-hour study blocks per day with built-in recovery breaks across five major courses and two technical skill tracks.</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary" id="btn-open-add" onclick="openAddSessionForm()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add session
+      </button>
+      <button type="button" class="btn" id="btn-export-csv" onclick="exportScheduleCSV()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export CSV
+      </button>
+      <button type="button" class="btn btn-ghost" id="btn-clear-checks" onclick="clearCompletedMarks()">
+        New week
+      </button>
+      <button type="button" class="btn btn-danger-outline" id="btn-reset-default" onclick="handleResetTimetable(this)">
+        Reset default
+      </button>
+    </div>
+  </header>
+
+  <!-- Inline Status / Undo Banner -->
+  <div id="status-banner" class="status-banner is-hidden" role="status" aria-live="polite">
+    <span id="status-banner-text"></span>
+    <div style="display:flex; gap: var(--space-xs);">
+      <button type="button" class="btn btn-sm" id="status-undo-btn" onclick="undoLastAction()" style="display:none;">Undo</button>
+      <button type="button" class="btn btn-sm btn-ghost" onclick="dismissBanner()">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Summary Metrics -->
+  <section class="metrics-grid" aria-label="Weekly schedule summary">
+    <div class="panel metric-tile">
+      <div>
+        <div class="label">Planned weekly load</div>
+        <div class="metric-value" id="metric-planned-hours">37.0 hrs</div>
+      </div>
+      <div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="metric-hours-bar" style="width: 0%;"></div>
+        </div>
+        <p class="caption-sage" id="metric-hours-sub">0.0 hrs completed this week</p>
+      </div>
+    </div>
+
+    <div class="panel metric-tile">
+      <div>
+        <div class="label">Sessions completed</div>
+        <div class="metric-value" id="metric-sessions-count">0 / 19</div>
+      </div>
+      <div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill progress-fill-sage" id="metric-sessions-bar" style="width: 0%;"></div>
+        </div>
+        <p class="caption-sage" id="metric-sessions-sub">Mark sessions done as you finish them</p>
+      </div>
+    </div>
+
+    <div class="panel metric-tile">
+      <div>
+        <div class="label">Spacing &amp; interleaving check</div>
+        <div class="metric-value metric-value-sm" id="metric-spacing-status">Spaced &amp; interleaved</div>
+      </div>
+      <p class="caption-sage" id="metric-spacing-detail">All 5 major courses appear on separate days with midday &amp; afternoon recovery gaps.</p>
+    </div>
+
+    <div class="panel metric-tile">
+      <div>
+        <div class="label">Saturday morning focus</div>
+        <p class="caption-sage" style="margin-top: 2px; margin-bottom: var(--space-xs);">Weakest major topic slot (8:00–10:00 AM)</p>
+      </div>
+      <div class="seg-toggle" role="group" aria-label="Saturday weakest major topic">
+        <button type="button" class="seg-btn is-active" id="sat-btn-thermo" onclick="setSaturdayFocus('thermo')">Thermodynamics 2</button>
+        <button type="button" class="seg-btn" id="sat-btn-spec" onclick="setSaturdayFocus('spec')">Spectroscopy</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Inline Add / Edit / Reschedule Composer -->
+  <section id="session-composer" class="panel composer-panel is-hidden" aria-label="Manage study session">
+    <div class="composer-head">
+      <div>
+        <span class="label" id="composer-kicker">Schedule editor</span>
+        <h2 class="headline composer-title" id="composer-heading">Add a new <strong>study session</strong></h2>
+      </div>
+      <button type="button" class="btn btn-sm btn-ghost" onclick="closeComposer()">Close</button>
+    </div>
+
+    <form id="composer-form" onsubmit="saveSessionForm(event)">
+      <input type="hidden" id="edit-session-id" value="">
+      <div class="composer-grid">
+        <div class="field-group">
+          <label class="label" for="form-day">Day</label>
+          <select id="form-day" class="field-select" required>
+            <option value="Mon">Monday</option>
+            <option value="Tue">Tuesday</option>
+            <option value="Wed">Wednesday</option>
+            <option value="Thu">Thursday</option>
+            <option value="Fri">Friday</option>
+            <option value="Sat">Saturday</option>
+            <option value="Sun">Sunday</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="label" for="form-slot">Time block</label>
+          <select id="form-slot" class="field-select" onchange="handleSlotSelectChange()" required>
+            <option value="morning">Morning (8:00 AM – 10:00 AM)</option>
+            <option value="afternoon">Afternoon (1:00 PM – 3:00 PM)</option>
+            <option value="evening">Evening (6:30 PM – 8:30 PM)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="label" for="form-course">Course or track</label>
+          <select id="form-course" class="field-select" onchange="handleCourseSelectChange()" required></select>
+        </div>
+
+        <div class="field-group">
+          <label class="label" for="form-hours">Duration (hours)</label>
+          <input type="number" id="form-hours" class="field-input" min="0.5" max="4" step="0.5" value="2" required>
+        </div>
+
+        <div class="field-group">
+          <label class="label" for="form-time-label">Time window</label>
+          <input type="text" id="form-time-label" class="field-input" value="8:00 AM – 10:00 AM" required>
+        </div>
+
+        <div class="field-group">
+          <label class="label" for="form-method">Study method</label>
+          <select id="form-method" class="field-select">
+            <option value="Active recall &amp; problem sets">Active recall &amp; problem sets</option>
+            <option value="Pathway &amp; mechanism recall">Pathway &amp; mechanism recall</option>
+            <option value="Spatial modeling &amp; practice">Spatial modeling &amp; practice</option>
+            <option value="Spectral analysis &amp; unknowns">Spectral analysis &amp; unknowns</option>
+            <option value="Lab prep &amp; instrumentation">Lab prep &amp; instrumentation</option>
+            <option value="Kali Linux VM &amp; hands-on lab">Kali Linux VM &amp; hands-on lab</option>
+            <option value="Tutorial &amp; Python coding">Tutorial &amp; Python coding</option>
+            <option value="Cross-course retrieval">Cross-course retrieval</option>
+            <option value="Weekly review &amp; planning">Weekly review &amp; planning</option>
+          </select>
+        </div>
+
+        <div class="field-group field-group-wide">
+          <label class="label" for="form-notes">Topic or module focus (optional)</label>
+          <input type="text" id="form-notes" class="field-input" placeholder="e.g., Phase equilibria problems, Module 4 Social Engineering, A* Search">
+        </div>
+      </div>
+
+      <div class="composer-actions">
+        <div id="composer-error" class="form-error" role="alert"></div>
+        <div style="display:flex; flex-wrap:wrap; gap: var(--space-sm); align-items:center;">
+          <span class="label" id="composer-collision-hint"></span>
+          <button type="button" class="btn" onclick="closeComposer()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="composer-submit-btn">Save session</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- Filter & Hours Allocation Bar -->
+  <section class="panel toolbar-panel" aria-label="Filter and view controls">
+    <div class="toolbar-top">
+      <div class="filter-pills" id="filter-pills" role="group" aria-label="Filter timetable by course"></div>
+      <div class="view-controls">
+        <label style="display:inline-flex; align-items:center; gap: 6px; font-size: 0.8125rem; color: var(--on-surface-variant); cursor:pointer;">
+          <input type="checkbox" id="toggle-breaks" checked onchange="toggleBreakRows(this.checked)">
+          Show break windows
+        </label>
+        <div class="seg-toggle" role="group" aria-label="Timetable view mode">
+          <button type="button" class="seg-btn is-active" id="view-btn-week" onclick="setViewMode('week')">Week grid</button>
+          <button type="button" class="seg-btn" id="view-btn-agenda" onclick="setViewMode('agenda')">Day agenda</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="allocation-wrap">
+      <div class="allocation-header">
+        <span class="label">Weekly time allocation by track</span>
+        <span class="label" id="allocation-summary-label">5 major courses + 2 technical tracks</span>
+      </div>
+      <div class="allocation-bar" id="allocation-bar" aria-hidden="true"></div>
+      <div class="allocation-legend" id="allocation-legend"></div>
+    </div>
+  </section>
+
+  <!-- Main Timetable Canvas -->
+  <main class="panel timetable-shell" aria-label="Weekly study timetable">
+    <!-- Week View -->
+    <div id="week-view" class="week-view">
+      <div id="desktop-week-grid" class="week-grid desktop-week-grid"></div>
+      <div id="mobile-week-stack" class="mobile-week-stack"></div>
+    </div>
+
+    <!-- Day Agenda View -->
+    <div id="agenda-view" class="agenda-view is-hidden">
+      <div class="agenda-day-tabs" id="agenda-day-tabs" role="tablist" aria-label="Select day"></div>
+      <div class="agenda-slots-list" id="agenda-slots-list"></div>
+    </div>
+  </main>
+
+  <!-- Lower Reference & Curriculum Workspace -->
+  <section class="section-divide lower-grid" aria-label="Curriculum checklists and evidence-based strategy">
+    <div class="panel">
+      <div class="label">Course &amp; track progress</div>
+      <h2 class="headline" style="font-size: var(--headline-size); margin-top: var(--space-xs);">Curriculum <strong>Checklist &amp; Focus</strong></h2>
+
+      <div class="sub-tabs" role="tablist" aria-label="Curriculum tabs">
+        <button type="button" class="sub-tab is-active" id="cur-tab-majors" onclick="setCurriculumTab('majors')">5 Major Courses</button>
+        <button type="button" class="sub-tab" id="cur-tab-cisco" onclick="setCurriculumTab('cisco')">Cisco Ethical Hacking (10 Modules)</button>
+        <button type="button" class="sub-tab" id="cur-tab-ai" onclick="setCurriculumTab('ai')">Tpoint Tech AI Tutorial</button>
+      </div>
+
+      <!-- Tab 1: 5 Major Courses + Custom Course Creator -->
+      <div id="cur-panel-majors">
+        <p class="caption-sage" style="margin-bottom: var(--space-md);">Set your current chapter or weakest sub-topic for each major course so Saturday retrieval blocks stay targeted.</p>
+        <div id="majors-focus-list"></div>
+
+        <form class="custom-course-form" onsubmit="addCustomCourse(event)">
+          <div class="field-group">
+            <label class="label" for="custom-course-name">Add custom course or track</label>
+            <input type="text" id="custom-course-name" class="field-input" placeholder="e.g., Organic Synthesis Lab" maxlength="48" required>
+          </div>
+          <div class="field-group">
+            <label class="label" for="custom-course-cat">Category</label>
+            <select id="custom-course-cat" class="field-select">
+              <option value="major">Major course</option>
+              <option value="track">Skill track</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">Add course</button>
+        </form>
+      </div>
+
+      <!-- Tab 2: Cisco Ethical Hacking -->
+      <div id="cur-panel-cisco" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+          <p class="caption-sage" style="margin:0;">70 hrs total · 34 Kali Linux VM labs · 86 practice activities · Final Exam &amp; CTF prep</p>
+          <span class="label" id="cisco-progress-label">0 / 10 modules</span>
+        </div>
+        <ul class="checklist-list" id="cisco-module-list"></ul>
+      </div>
+
+      <!-- Tab 3: Tpoint Tech AI Tutorial -->
+      <div id="cur-panel-ai" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+          <p class="caption-sage" style="margin:0;">Prerequisites: Python programming, probability theory &amp; derivatives</p>
+          <span class="label" id="ai-progress-label">0 / 8 units</span>
+        </div>
+        <ul class="checklist-list" id="ai-unit-list"></ul>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="label">Why this schedule works</div>
+      <h2 class="headline" style="font-size: var(--headline-size); margin-top: var(--space-xs); margin-bottom: var(--space-md);">Evidence-Based <strong>Design</strong></h2>
+
+      <div class="guide-list">
+        <div class="guide-item">
+          <h3>Spaced practice &amp; recovery gaps</h3>
+          <p>Spreading each major course across multiple days with 3–3.5 hour midday and afternoon breaks lets working memory consolidate into long-term memory, avoiding the drop-off caused by single-session cramming.</p>
+        </div>
+        <div class="guide-item">
+          <h3>Interleaved daily rotation</h3>
+          <p>Rotating between calculation-heavy subjects (Thermodynamics 2), pathway synthesis (Metabolism 2), spatial/analytical reasoning (Stereochemistry, Spectroscopy), and hands-on lab/coding tracks forces active reloading and sharpens method discrimination.</p>
+        </div>
+        <div class="guide-item">
+          <h3>Low-stakes retrieval &amp; Saturday review</h3>
+          <p>Pairing each 2-hour block with closed-note recall and dedicating Saturday afternoon to Cross-Course Retrieval builds exam confidence while reducing test anxiety.</p>
+        </div>
+        <div class="guide-item">
+          <h3>Keyboard &amp; drag-and-drop tips</h3>
+          <p>Drag any session card on desktop to move or swap it to another day or block, or use the Edit button on any card for accessible rescheduling and custom time windows.</p>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <span>Grounded in curriculum &amp; learning science from Cisco Networking Academy, Tpoint Tech AI Tutorial, MIT Open Learning, Evidence Based Education, and Indiana University CITL.</span>
+    <span>Changes save automatically in your notebook workspace.</span>
+  </footer>
+
+</div>
+
+<api-shim></api-shim>
+<script>
+// Constants & Reference Data
+const DAYS = [
+  { id: 'Mon', full: 'Monday' },
+  { id: 'Tue', full: 'Tuesday' },
+  { id: 'Wed', full: 'Wednesday' },
+  { id: 'Thu', full: 'Thursday' },
+  { id: 'Fri', full: 'Friday' },
+  { id: 'Sat', full: 'Saturday' },
+  { id: 'Sun', full: 'Sunday' }
+];
+
+const SLOTS = [
+  { id: 'morning', label: 'Morning', defaultTime: `8:00 AM – 10:00 AM`, defaultHours: 2 },
+  { id: 'afternoon', label: 'Afternoon', defaultTime: `1:00 PM – 3:00 PM`, defaultHours: 2 },
+  { id: 'evening', label: 'Evening', defaultTime: `6:30 PM – 8:30 PM`, defaultHours: 2 }
+];
+
+const DEFAULT_COURSES = [
+  {
+    id: 'thermo',
+    name: `Thermodynamics 2`,
+    shortName: `Thermo 2`,
+    category: 'major',
+    colorVar: '--track-thermo',
+    bgVar: '--track-thermo-bg',
+    inkVar: '--track-thermo-ink',
+    defaultMethod: `Active recall & problem sets`
+  },
+  {
+    id: 'metab',
+    name: `Metabolism 2`,
+    shortName: `Metabolism 2`,
+    category: 'major',
+    colorVar: '--track-metab',
+    bgVar: '--track-metab-bg',
+    inkVar: '--track-metab-ink',
+    defaultMethod: `Pathway & mechanism recall`
+  },
+  {
+    id: 'stereo',
+    name: `Stereochemistry`,
+    shortName: `Stereochem`,
+    category: 'major',
+    colorVar: '--track-stereo',
+    bgVar: '--track-stereo-bg',
+    inkVar: '--track-stereo-ink',
+    defaultMethod: `Spatial modeling & practice`
+  },
+  {
+    id: 'spec',
+    name: `Spectroscopy`,
+    shortName: `Spectroscopy`,
+    category: 'major',
+    colorVar: '--track-spec',
+    bgVar: '--track-spec-bg',
+    inkVar: '--track-spec-ink',
+    defaultMethod: `Spectral analysis & unknowns`
+  },
+  {
+    id: 'biolab',
+    name: `Biochemical Lab & Instrumentation`,
+    shortName: `Biochem Lab`,
+    category: 'major',
+    colorVar: '--track-biolab',
+    bgVar: '--track-biolab-bg',
+    inkVar: '--track-biolab-ink',
+    defaultMethod: `Lab prep & instrumentation`
+  },
+  {
+    id: 'cisco',
+    name: `Cisco Ethical Hacking`,
+    shortName: `Cisco EH`,
+    category: 'track',
+    colorVar: '--track-cisco',
+    bgVar: '--track-cisco-bg',
+    inkVar: '--track-cisco-ink',
+    defaultMethod: `Kali Linux VM & hands-on lab`
+  },
+  {
+    id: 'ai',
+    name: `Tpoint Tech AI Tutorial`,
+    shortName: `AI Tutorial`,
+    category: 'track',
+    colorVar: '--track-ai',
+    bgVar: '--track-ai-bg',
+    inkVar: '--track-ai-ink',
+    defaultMethod: `Tutorial & Python coding`
+  },
+  {
+    id: 'retrieval',
+    name: `Cross-Course Retrieval`,
+    shortName: `Retrieval`,
+    category: 'review',
+    colorVar: '--track-meta',
+    bgVar: '--track-meta-bg',
+    inkVar: '--track-meta-ink',
+    defaultMethod: `Cross-course retrieval`
+  },
+  {
+    id: 'planning',
+    name: `Weekly Planning`,
+    shortName: `Planning`,
+    category: 'review',
+    colorVar: '--track-meta',
+    bgVar: '--track-meta-bg',
+    inkVar: '--track-meta-ink',
+    defaultMethod: `Weekly review & planning`
+  }
+];
+
+const DEFAULT_CISCO_MODULES = [
+  { id: 'eh1', num: 'M1', title: `Introduction to Ethical Hacking and Penetration Testing`, sub: `Methodologies & building your Kali Linux lab`, done: false },
+  { id: 'eh2', num: 'M2', title: `Planning and Scoping a Penetration Testing Assessment`, sub: `Governance, risk, compliance & customer requirements`, done: false },
+  { id: 'eh3', num: 'M3', title: `Information Gathering and Vulnerability Scanning`, sub: `Passive & active reconnaissance, analyzing scan results`, done: false },
+  { id: 'eh4', num: 'M4', title: `Social Engineering Attacks`, sub: `Pretexting, impersonation, physical attacks & influence`, done: false },
+  { id: 'eh5', num: 'M5', title: `Exploiting Wired and Wireless Networks`, sub: `Network-based & wireless vulnerabilities`, done: false },
+  { id: 'eh6', num: 'M6', title: `Exploiting Application-Based Vulnerabilities`, sub: `OWASP Top 10, SQLi, XSS, CSRF, auth & misconfigurations`, done: false },
+  { id: 'eh7', num: 'M7', title: `Cloud, Mobile, and IoT Security`, sub: `Attack vectors on cloud & specialized systems`, done: false },
+  { id: 'eh8', num: 'M8', title: `Performing Post-Exploitation Techniques`, sub: `Persistence, lateral movement, enumeration & evasion`, done: false },
+  { id: 'eh9', num: 'M9', title: `Reporting and Communication`, sub: `Findings analysis, remediation & post-report delivery`, done: false },
+  { id: 'eh10', num: 'M10', title: `Tools, Code Analysis & Capstone`, sub: `Scripting, exploit analysis, Capstone & Final Exam`, done: false }
+];
+
+const DEFAULT_AI_UNITS = [
+  { id: 'ai1', title: `AI Foundations, History & Types`, sub: `Narrow/General/Super AI; Reactive, Limited Memory, Theory of Mind`, done: false },
+  { id: 'ai2', title: `Intelligent Agents, PEAS & Environments`, sub: `Agent architectures, Turing Test, rationality & perception`, done: false },
+  { id: 'ai3', title: `Uninformed (Blind) Search Algorithms`, sub: `BFS, Uniform Cost Search, DFS, Depth-Limited, IDDFS, Bidirectional`, done: false },
+  { id: 'ai4', title: `Informed (Heuristic) Search Algorithms`, sub: `Greedy Best-First Search & A* Search optimality/complexity`, done: false },
+  { id: 'ai5', title: `Adversarial Search & Games`, sub: `Mini-Max algorithm & Alpha-Beta pruning`, done: false },
+  { id: 'ai6', title: `Knowledge Representation & Logic`, sub: `Propositional logic, First-Order Logic, unification & chaining`, done: false },
+  { id: 'ai7', title: `Uncertain Knowledge & Probabilistic Reasoning`, sub: `Bayes theorem & Bayesian Belief Networks`, done: false },
+  { id: 'ai8', title: `Subsets of AI, ML & Neural Architectures`, sub: `Expert Systems, NLP, Transformers, GPTs & Deep Learning`, done: false }
+];
+
+function createDefaultSessions() {
+  return [
+    // Monday
+    { id: 's-mon-m', day: 'Mon', slotId: 'morning', courseId: 'thermo', timeLabel: `8:00 AM – 10:00 AM`, hours: 2, method: `Active recall & problem sets`, notes: `Laws, entropy & derivations`, completed: false },
+    { id: 's-mon-a', day: 'Mon', slotId: 'afternoon', courseId: 'metab', timeLabel: `1:00 PM – 3:00 PM`, hours: 2, method: `Pathway & mechanism recall`, notes: `Blank-sheet pathway sketching`, completed: false },
+    { id: 's-mon-e', day: 'Mon', slotId: 'evening', courseId: 'cisco', timeLabel: `6:30 PM – 8:30 PM`, hours: 2, method: `Kali Linux VM & hands-on lab`, notes: `Module study + VM lab block`, completed: false },
+
+    // Tuesday
+    { id: 's-tue-m', day: 'Tue', slotId: 'morning', courseId: 'spec', timeLabel: `8:00 AM – 10:00 AM`, hours: 2, method: `Spectral analysis & unknowns`, notes: `IR, NMR & mass spec interpretation`, completed: false },
+    { id: 's-tue-a', day: 'Tue', slotId: 'afternoon', courseId: 'biolab', timeLabel: `1:00 PM – 3:00 PM`, hours: 2, method: `Lab prep & instrumentation`, notes: `Protocols, calibration & assays`, completed: false },
+    { id: 's-tue-e', day: 'Tue', slotId: 'evening', courseId: 'ai', timeLabel: `6:30 PM – 8:30 PM`, hours: 2, method: `Tutorial & Python coding`, notes: `Core AI concepts & Python drills`, completed: false },
+
+    // Wednesday
+    { id: 's-wed-m', day: 'Wed', slotId: 'morning', courseId: 'stereo', timeLabel: `8:00 AM – 10:00 AM`, hours: 2, method: `Spatial modeling & practice`, notes: `3D configurations & stereoisomers`, completed: false },
+    { id: 's-wed-a', day: 'Wed', slotId: 'afternoon', courseId: 'thermo', timeLabel: `1:00 PM – 3:00 PM`, hours: 2, method: `Active recall & problem sets`, notes: `Spaced problem set & derivations`, completed: false },
+    { id: 's-wed-e', day: 'Wed', slotId: 'evening', courseId: 'cisco', timeLabel: `6:30 PM – 8:30 PM`, hours: 2, method: `Kali Linux VM & hands-on lab`, notes: `Practice activities & lab walk-through`, completed: false },
+
+    // Thursday
+    { id: 's-thu-m', day: 'Thu', slotId: 'morning', courseId: 'metab', timeLabel: `8:00 AM – 10:00 AM`, hours: 2, method: `Pathway & mechanism recall`, notes: `Regulation, energetics & integration`, completed: false },
+    { id: 's-thu-a', day: 'Thu', slotId: 'afternoon', courseId: 'spec', timeLabel: `1:00 PM – 3:00 PM`, hours: 2, method: `Spectral analysis & unknowns`, notes: `Mixed structure elucidation sets`, completed: false },
+    { id: 's-thu-e', day: 'Thu', slotId: 'evening', courseId: 'ai', timeLabel: `6:30 PM – 8:30 PM`, hours: 2, method: `Tutorial & Python coding`, notes: `Search algorithms & math practice`, completed: false },
+
+    // Friday
+    { id: 's-fri-m', day: 'Fri', slotId: 'morning', courseId: 'biolab', timeLabel: `8:00 AM – 10:00 AM`, hours: 2, method: `Lab prep & instrumentation`, notes: `Data analysis & troubleshooting`, completed: false },
+    { id: 's-fri-a', day: 'Fri', slotId: 'afternoon', courseId: 'stereo', timeLabel: `1:00 PM – 3:00 PM`, hours: 2, method: `Spatial modeling & practice`, notes: `Reaction stereoselectivity drills`, completed: false },
+    { id: 's-fri-e', day: 'Fri', slotId: 'evening', courseId: 'cisco', timeLabel: `6:30 PM – 8:30 PM`, hours: 2, method: `Kali Linux VM & hands-on lab`, notes: `Weekly module quiz & CTF prep`, completed: false },
+
+    // Saturday
+    { id: 's-sat-m', day: 'Sat', slotId: 'morning', courseId: 'thermo', timeLabel: `8:00 AM – 10:00 AM`, hours: 2, method: `Active recall & problem sets`, notes: `Weakest major topic deep dive`, completed: false, isWeakestSlot: true },
+    { id: 's-sat-a', day: 'Sat', slotId: 'afternoon', courseId: 'retrieval', timeLabel: `1:00 PM – 3:00 PM`, hours: 2, method: `Cross-course retrieval`, notes: `Interleaved quiz across all 5 majors`, completed: false },
+    { id: 's-sat-e', day: 'Sat', slotId: 'evening', courseId: 'ai', timeLabel: `6:30 PM – 8:30 PM`, hours: 2, method: `Tutorial & Python coding`, notes: `Weekly coding & concept synthesis`, completed: false },
+
+    // Sunday (Optional Evening Planning)
+    { id: 's-sun-e', day: 'Sun', slotId: 'evening', courseId: 'planning', timeLabel: `6:30 PM – 7:30 PM`, hours: 1, method: `Weekly review & planning`, notes: `Optional: review gaps & set next week`, completed: false, isOptional: true, optionalEnabled: true }
+  ];
+}
+
+// Application State
+let appState = {
+  courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
+  sessions: createDefaultSessions(),
+  saturdayFocusCourseId: 'thermo',
+  ciscoModules: JSON.parse(JSON.stringify(DEFAULT_CISCO_MODULES)),
+  aiUnits: JSON.parse(JSON.stringify(DEFAULT_AI_UNITS)),
+  majorFocusNotes: {
+    thermo: '',
+    metab: '',
+    stereo: '',
+    spec: '',
+    biolab: ''
+  },
+  showBreaks: true,
+  viewMode: 'week',
+  activeAgendaDay: 'Mon',
+  activeFilterCourseId: 'all',
+  activeCurriculumTab: 'majors'
+};
+
+let lastUndoSnapshot = null;
+let dragSessionId = null;
+
+// Helpers
+function getCourseById(id) {
+  return appState.courses.find(function (c) { return c.id === id; }) || {
+    id: 'custom',
+    name: `Study Session`,
+    shortName: `Study`,
+    category: 'major',
+    colorVar: '--track-custom',
+    bgVar: '--track-custom-bg',
+    inkVar: '--track-custom-ink',
+    defaultMethod: `Active recall & problem sets`
+  };
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function cloneStateSnapshot() {
+  return {
+    sessions: JSON.parse(JSON.stringify(appState.sessions)),
+    saturdayFocusCourseId: appState.saturdayFocusCourseId
+  };
+}
+
+function showBanner(text, type, allowUndo) {
+  const banner = document.getElementById('status-banner');
+  const textEl = document.getElementById('status-banner-text');
+  const undoBtn = document.getElementById('status-undo-btn');
+  if (!banner || !textEl || !undoBtn) return;
+
+  banner.className = 'status-banner';
+  if (type === 'error') banner.classList.add('is-error');
+  if (type === 'warning') banner.classList.add('is-warning');
+  textEl.textContent = text;
+  undoBtn.style.display = allowUndo ? 'inline-flex' : 'none';
+}
+
+function dismissBanner() {
+  const banner = document.getElementById('status-banner');
+  if (banner) banner.classList.add('is-hidden');
+}
+
+function undoLastAction() {
+  if (!lastUndoSnapshot) return;
+  appState.sessions = lastUndoSnapshot.sessions;
+  appState.saturdayFocusCourseId = lastUndoSnapshot.saturdayFocusCourseId;
+  lastUndoSnapshot = null;
+  dismissBanner();
+  persistState();
+  renderAll();
+}
+
+async function persistState() {
+  try {
+    const serialized = JSON.stringify(appState);
+    localStorage.setItem('studyTimetable_appState', serialized);
+  } catch (err) {
+    // Fail gracefully
+  }
+  if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+    try {
+      await window.notebookAppApi.setAppState(appState);
+    } catch (err) {
+      // Fail gracefully in standalone preview
+    }
+  }
+}
+
+// Derived Calculations
+function getActiveSessions() {
+  return appState.sessions.filter(function (s) {
+    if (s.isOptional && s.optionalEnabled === false) return false;
+    return true;
+  });
+}
+
+function computeSpacingStats() {
+  const active = getActiveSessions();
+  const majorIds = appState.courses.filter(function (c) { return c.category === 'major'; }).map(function (c) { return c.id; });
+
+  const sameDayDuplicates = [];
+  const dayCourseMap = {};
+  const courseDaysMap = {};
+
+  active.forEach(function (s) {
+    if (!dayCourseMap[s.day]) dayCourseMap[s.day] = {};
+    dayCourseMap[s.day][s.courseId] = (dayCourseMap[s.day][s.courseId] || 0) + 1;
+    if (dayCourseMap[s.day][s.courseId] === 2) {
+      const c = getCourseById(s.courseId);
+      sameDayDuplicates.push(c.shortName + ' on ' + s.day);
+    }
+    if (!courseDaysMap[s.courseId]) courseDaysMap[s.courseId] = new Set();
+    courseDaysMap[s.courseId].add(s.day);
+  });
+
+  const singleDayMajors = majorIds.filter(function (id) {
+    return courseDaysMap[id] && courseDaysMap[id].size === 1;
+  }).map(function (id) { return getCourseById(id).shortName; });
+
+  return { sameDayDuplicates: sameDayDuplicates, singleDayMajors: singleDayMajors };
+}
+
+// Render Functions
+function renderMetrics() {
+  const active = getActiveSessions();
+  let plannedHours = 0;
+  let completedHours = 0;
+  let completedCount = 0;
+
+  active.forEach(function (s) {
+    const hrs = Number(s.hours) || 0;
+    plannedHours += hrs;
+    if (s.completed) {
+      completedHours += hrs;
+      completedCount += 1;
+    }
+  });
+
+  const plannedEl = document.getElementById('metric-planned-hours');
+  const hoursSubEl = document.getElementById('metric-hours-sub');
+  const hoursBarEl = document.getElementById('metric-hours-bar');
+  const countEl = document.getElementById('metric-sessions-count');
+  const sessionsBarEl = document.getElementById('metric-sessions-bar');
+  const sessionsSubEl = document.getElementById('metric-sessions-sub');
+  const spacingStatusEl = document.getElementById('metric-spacing-status');
+  const spacingDetailEl = document.getElementById('metric-spacing-detail');
+
+  if (plannedEl) plannedEl.textContent = plannedHours.toFixed(1) + ' hrs';
+  if (hoursSubEl) hoursSubEl.textContent = completedHours.toFixed(1) + ' hrs completed this week';
+  if (hoursBarEl) {
+    const pct = plannedHours > 0 ? Math.min(100, Math.round((completedHours / plannedHours) * 100)) : 0;
+    hoursBarEl.style.width = pct + '%';
+  }
+
+  if (countEl) countEl.textContent = completedCount + ' / ' + active.length;
+  if (sessionsBarEl) {
+    const sPct = active.length > 0 ? Math.min(100, Math.round((completedCount / active.length) * 100)) : 0;
+    sessionsBarEl.style.width = sPct + '%';
+  }
+  if (sessionsSubEl) {
+    sessionsSubEl.textContent = active.length === 0
+      ? `Add a session to start tracking`
+      : (completedCount === active.length ? `All planned sessions completed` : (active.length - completedCount) + ' sessions remaining');
+  }
+
+  const spacing = computeSpacingStats();
+  if (spacingStatusEl && spacingDetailEl) {
+    if (spacing.sameDayDuplicates.length > 0) {
+      spacingStatusEl.textContent = `Blocked alert`;
+      spacingDetailEl.textContent = `Repeated in one day: ` + spacing.sameDayDuplicates.join(', ') + `. Space across separate days for stronger retention.`;
+    } else if (spacing.singleDayMajors.length > 0) {
+      spacingStatusEl.textContent = `Mostly spaced`;
+      spacingDetailEl.textContent = `Appears once this week: ` + spacing.singleDayMajors.join(', ') + `. Consider a second spaced block.`;
+    } else {
+      spacingStatusEl.textContent = `Spaced & interleaved`;
+      spacingDetailEl.textContent = `Major courses appear on separate days with midday & afternoon recovery breaks.`;
+    }
+  }
+
+  const btnThermo = document.getElementById('sat-btn-thermo');
+  const btnSpec = document.getElementById('sat-btn-spec');
+  if (btnThermo && btnSpec) {
+    btnThermo.classList.toggle('is-active', appState.saturdayFocusCourseId === 'thermo');
+    btnSpec.classList.toggle('is-active', appState.saturdayFocusCourseId === 'spec');
+  }
+}
+
+function renderFilterAndAllocation() {
+  const pillsContainer = document.getElementById('filter-pills');
+  const barContainer = document.getElementById('allocation-bar');
+  const legendContainer = document.getElementById('allocation-legend');
+  const summaryLabel = document.getElementById('allocation-summary-label');
+  if (!pillsContainer || !barContainer || !legendContainer) return;
+
+  const active = getActiveSessions();
+  const hoursByCourse = {};
+  let totalHours = 0;
+
+  active.forEach(function (s) {
+    const hrs = Number(s.hours) || 0;
+    hoursByCourse[s.courseId] = (hoursByCourse[s.courseId] || 0) + hrs;
+    totalHours += hrs;
+  });
+
+  // Render filter pills
+  let pillsHtml = `<button type="button" class="filter-pill ${appState.activeFilterCourseId === 'all' ? 'is-active' : ''}" onclick="setCourseFilter('all')">All tracks (${active.length})</button>`;
+  appState.courses.forEach(function (c) {
+    const hrs = hoursByCourse[c.id] || 0;
+    if (hrs === 0 && c.category === 'review') return;
+    const isActive = appState.activeFilterCourseId === c.id;
+    pillsHtml += `<button type="button" class="filter-pill ${isActive ? 'is-active' : ''}" onclick="setCourseFilter('${escapeHtml(c.id)}')">
+      <span class="course-dot" style="background: var(${c.colorVar});"></span>
+      ${escapeHtml(c.shortName)}
+    </button>`;
+  });
+  pillsContainer.innerHTML = pillsHtml;
+
+  // Render stacked allocation bar & legend
+  let barHtml = '';
+  let legendHtml = '';
+  appState.courses.forEach(function (c) {
+    const hrs = hoursByCourse[c.id] || 0;
+    if (hrs <= 0) return;
+    const pct = totalHours > 0 ? ((hrs / totalHours) * 100) : 0;
+    barHtml += `<div class="allocation-seg" style="width:${pct.toFixed(2)}%; background: var(${c.colorVar});" title="${escapeHtml(c.name)}: ${hrs.toFixed(1)} hrs"></div>`;
+    legendHtml += `<span class="alloc-item"><span class="course-dot" style="background: var(${c.colorVar});"></span>${escapeHtml(c.shortName)}: <strong>${hrs.toFixed(1)}h</strong></span>`;
+  });
+
+  if (totalHours === 0) {
+    barHtml = `<div class="allocation-seg" style="width:100%; background: var(--outline-variant);"></div>`;
+    legendHtml = `<span>No active sessions scheduled.</span>`;
+  }
+
+  barContainer.innerHTML = barHtml;
+  legendContainer.innerHTML = legendHtml;
+  if (summaryLabel) {
+    summaryLabel.textContent = `${totalHours.toFixed(1)} total weekly hours`;
+  }
+}
+
+function buildSessionCardHtml(s) {
+  const course = getCourseById(s.courseId);
+  const isFilteredOut = appState.activeFilterCourseId !== 'all' && appState.activeFilterCourseId !== s.courseId;
+  const isSkipped = s.isOptional && s.optionalEnabled === false;
+
+  let cardClasses = 'session-card';
+  if (isFilteredOut) cardClasses += ' is-dimmed';
+  if (s.completed && !isSkipped) cardClasses += ' is-completed';
+  if (isSkipped) cardClasses += ' is-skipped';
+
+  const displayTitle = s.isWeakestSlot
+    ? `Weakest Topic: ${course.name}`
+    : course.name;
+
+  const badgeText = s.isOptional
+    ? (isSkipped ? `Optional (Skipped)` : `Optional`)
+    : (course.category === 'track' ? `Track` : (course.category === 'review' ? `Review` : `Major`));
+
+  const slotObj = SLOTS.find(function (sl) { return sl.id === s.slotId; });
+  const showCustomTime = slotObj && s.timeLabel && s.timeLabel !== slotObj.defaultTime;
+
+  let actionArea = '';
+  if (s.isOptional) {
+    actionArea = `
+      <div class="session-actions">
+        <button type="button" class="check-btn ${s.completed && !isSkipped ? 'is-checked' : ''}" onclick="toggleSessionComplete('${escapeHtml(s.id)}')" ${isSkipped ? 'disabled' : ''}>
+          ${s.completed && !isSkipped ? '✓ Done' : 'Mark done'}
+        </button>
+        <div class="card-mini-btns">
+          <button type="button" class="mini-btn" title="${isSkipped ? 'Enable optional session' : 'Skip this week'}" onclick="toggleOptionalSession('${escapeHtml(s.id)}')">${isSkipped ? 'Enable' : 'Skip'}</button>
+          <button type="button" class="mini-btn" title="Edit or reschedule" aria-label="Edit session" onclick="openEditSessionForm('${escapeHtml(s.id)}')">Edit</button>
+          <button type="button" class="mini-btn is-delete" title="Remove session" aria-label="Remove session" onclick="removeSession('${escapeHtml(s.id)}')">×</button>
+        </div>
+      </div>`;
+  } else {
+    actionArea = `
+      <div class="session-actions">
+        <button type="button" class="check-btn ${s.completed ? 'is-checked' : ''}" onclick="toggleSessionComplete('${escapeHtml(s.id)}')">
+          ${s.completed ? '✓ Done' : 'Mark done'}
+        </button>
+        <div class="card-mini-btns">
+          <button type="button" class="mini-btn" title="Edit or reschedule" aria-label="Edit session" onclick="openEditSessionForm('${escapeHtml(s.id)}')">Edit</button>
+          <button type="button" class="mini-btn is-delete" title="Remove session" aria-label="Remove session" onclick="removeSession('${escapeHtml(s.id)}')">×</button>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <article class="${cardClasses}"
+             style="border-left-color: var(${course.colorVar});"
+             draggable="true"
+             ondragstart="handleDragStart(event, '${escapeHtml(s.id)}')"
+             ondragend="handleDragEnd(event)">
+      <div>
+        <div class="session-top">
+          <span class="course-tag" style="background: var(${course.bgVar}); color: var(${course.inkVar});">${escapeHtml(badgeText)}</span>
+          <span class="hours-badge">${Number(s.hours).toFixed(1)}h</span>
+        </div>
+        <h3 class="session-title">${escapeHtml(displayTitle)}</h3>
+        ${showCustomTime ? `<div class="session-time-custom">${escapeHtml(s.timeLabel)}</div>` : ''}
+        <div class="session-meta">${escapeHtml(s.notes || s.method || '')}</div>
+      </div>
+      ${actionArea}
+    </article>
+  `;
+}
+
+function buildEmptySlotHtml(dayId, slotId) {
+  const isSundayRest = dayId === 'Sun' && (slotId === 'morning' || slotId === 'afternoon');
+  if (isSundayRest) {
+    return `
+      <div class="empty-slot is-rest">
+        <span class="empty-slot-label">Rest &amp; Reset</span>
+        <span style="font-size:0.75rem; color: var(--on-surface-variant);">Recovery &amp; offline recharge</span>
+        <button type="button" class="empty-add-btn" onclick="openAddSessionForm('${dayId}', '${slotId}')">+ Add anyway</button>
+      </div>
+    `;
+  }
+  return `
+    <div class="empty-slot">
+      <span style="font-size:0.75rem; color: var(--on-surface-variant);">Open block</span>
+      <button type="button" class="empty-add-btn" onclick="openAddSessionForm('${dayId}', '${slotId}')">+ Add session</button>
+    </div>
+  `;
+}
+
+function renderWeekGrid() {
+  const desktopGrid = document.getElementById('desktop-week-grid');
+  const mobileStack = document.getElementById('mobile-week-stack');
+  if (!desktopGrid || !mobileStack) return;
+
+  // Compute hours per day
+  const dayHours = {};
+  DAYS.forEach(function (d) { dayHours[d.id] = 0; });
+  getActiveSessions().forEach(function (s) {
+    dayHours[s.day] = (dayHours[s.day] || 0) + (Number(s.hours) || 0);
+  });
+
+  // 1. Desktop 7-day Matrix
+  let html = `<div class="grid-col-header"><span class="label">Time block</span></div>`;
+  DAYS.forEach(function (d) {
+    html += `<div class="grid-col-header">
+      <span class="day-name">${d.id}</span>
+      <span class="day-hours">${dayHours[d.id].toFixed(1)}h</span>
+    </div>`;
+  });
+
+  SLOTS.forEach(function (slot, idx) {
+    // Time rail cell
+    html += `<div class="time-rail-cell">
+      <span class="time-block-name">${slot.label}</span>
+      <span class="time-block-range">${slot.defaultTime}</span>
+    </div>`;
+
+    // 7 day cells for this slot
+    DAYS.forEach(function (d) {
+      const slotSessions = appState.sessions.filter(function (s) {
+        return s.day === d.id && s.slotId === slot.id;
+      });
+      let cellInner = '';
+      if (slotSessions.length === 0) {
+        cellInner = buildEmptySlotHtml(d.id, slot.id);
+      } else {
+        cellInner = slotSessions.map(buildSessionCardHtml).join('');
+        cellInner += `<button type="button" class="empty-add-btn slot-add-inline" title="Add another session in this block" onclick="openAddSessionForm('${d.id}', '${slot.id}')">+ Add</button>`;
+      }
+      html += `<div class="slot-cell"
+                    data-day="${d.id}"
+                    data-slot="${slot.id}"
+                    ondragover="handleDragOver(event)"
+                    ondragleave="handleDragLeave(event)"
+                    ondrop="handleDrop(event, '${d.id}', '${slot.id}')">
+        ${cellInner}
+      </div>`;
+    });
+
+    // Break rows after Morning and Afternoon
+    if (idx === 0) {
+      html += `<div class="break-row-label ${appState.showBreaks ? '' : 'is-hidden'}" style="display:${appState.showBreaks ? 'flex' : 'none'};">Midday break</div>
+      <div class="break-row-band ${appState.showBreaks ? '' : 'is-hidden'}">
+        <span><strong>10:00 AM – 1:00 PM</strong> · Classes, lunch &amp; offline memory consolidation</span>
+        <span class="label">3.0 hr recovery gap</span>
+      </div>`;
+    } else if (idx === 1) {
+      html += `<div class="break-row-label ${appState.showBreaks ? '' : 'is-hidden'}" style="display:${appState.showBreaks ? 'flex' : 'none'};">Afternoon break</div>
+      <div class="break-row-band ${appState.showBreaks ? '' : 'is-hidden'}">
+        <span><strong>3:00 PM – 6:30 PM</strong> · Exercise, rest &amp; mental reset before evening skill tracks</span>
+        <span class="label">3.5 hr recovery gap</span>
+      </div>`;
+    }
+  });
+
+  desktopGrid.innerHTML = html;
+
+  // 2. Mobile / Tablet Stacked Week View
+  let mobHtml = '';
+  DAYS.forEach(function (d) {
+    mobHtml += `<div class="panel" style="padding: var(--space-md);">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom: var(--space-sm); border-bottom: var(--hairline); padding-bottom: var(--space-xs);">
+        <span class="day-name" style="font-size:1.0625rem;">${d.full}</span>
+        <span class="day-hours">${dayHours[d.id].toFixed(1)} hrs planned</span>
+      </div>
+      <div class="mobile-day-group">`;
+    SLOTS.forEach(function (slot, idx) {
+      const slotSessions = appState.sessions.filter(function (s) {
+        return s.day === d.id && s.slotId === slot.id;
+      });
+      mobHtml += `<div style="margin-top: var(--space-xs);">
+        <div class="label" style="margin-bottom: 4px;">${slot.label} · ${slot.defaultTime}</div>
+        <div class="slot-cell" style="min-height:auto;">
+          ${slotSessions.length === 0 ? buildEmptySlotHtml(d.id, slot.id) : slotSessions.map(buildSessionCardHtml).join('') + `<button type="button" class="empty-add-btn slot-add-inline" onclick="openAddSessionForm('${d.id}', '${slot.id}')">+ Add</button>`}
+        </div>
+      </div>`;
+      if (appState.showBreaks && idx === 0) {
+        mobHtml += `<div class="agenda-break-row"><span>Midday break (10:00 AM – 1:00 PM)</span><span>3.0h rest</span></div>`;
+      } else if (appState.showBreaks && idx === 1) {
+        mobHtml += `<div class="agenda-break-row"><span>Afternoon break (3:00 PM – 6:30 PM)</span><span>3.5h rest</span></div>`;
+      }
+    });
+    mobHtml += `</div></div>`;
+  });
+  mobileStack.innerHTML = mobHtml;
+}
+
+function renderAgendaView() {
+  const tabsEl = document.getElementById('agenda-day-tabs');
+  const listEl = document.getElementById('agenda-slots-list');
+  if (!tabsEl || !listEl) return;
+
+  let tabsHtml = '';
+  DAYS.forEach(function (d) {
+    const isActive = appState.activeAgendaDay === d.id;
+    tabsHtml += `<button type="button" role="tab" aria-selected="${isActive}" class="agenda-day-tab ${isActive ? 'is-active' : ''}" onclick="setAgendaDay('${d.id}')">${d.full}</button>`;
+  });
+  tabsEl.innerHTML = tabsHtml;
+
+  let listHtml = '';
+  SLOTS.forEach(function (slot, idx) {
+    const slotSessions = appState.sessions.filter(function (s) {
+      return s.day === appState.activeAgendaDay && s.slotId === slot.id;
+    });
+    listHtml += `<div class="agenda-slot-row">
+      <div>
+        <div class="time-block-name">${slot.label}</div>
+        <div class="time-block-range">${slot.defaultTime}</div>
+        <button type="button" class="empty-add-btn" style="margin-top: var(--space-xs);" onclick="openAddSessionForm('${appState.activeAgendaDay}', '${slot.id}')">+ Add to ${slot.label.toLowerCase()}</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap: var(--space-xs);">
+        ${slotSessions.length === 0 ? buildEmptySlotHtml(appState.activeAgendaDay, slot.id) : slotSessions.map(buildSessionCardHtml).join('')}
+      </div>
+    </div>`;
+
+    if (appState.showBreaks && idx === 0) {
+      listHtml += `<div class="agenda-break-row"><span><strong>Midday break</strong> · 10:00 AM – 1:00 PM · Rest, meals &amp; memory consolidation</span><span>3.0 hours</span></div>`;
+    } else if (appState.showBreaks && idx === 1) {
+      listHtml += `<div class="agenda-break-row"><span><strong>Afternoon break</strong> · 3:00 PM – 6:30 PM · Recharge before evening track</span><span>3.5 hours</span></div>`;
+    }
+  });
+  listEl.innerHTML = listHtml;
+}
+
+function renderCurriculumPanels() {
+  // Course dropdown in composer
+  const courseSelect = document.getElementById('form-course');
+  if (courseSelect) {
+    const prevVal = courseSelect.value;
+    courseSelect.innerHTML = appState.courses.map(function (c) {
+      return `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`;
+    }).join('');
+    if (prevVal && appState.courses.some(function (c) { return c.id === prevVal; })) {
+      courseSelect.value = prevVal;
+    }
+  }
+
+  // Majors focus notes list
+  const majorsListEl = document.getElementById('majors-focus-list');
+  if (majorsListEl) {
+    const majors = appState.courses.filter(function (c) { return c.category === 'major'; });
+    majorsListEl.innerHTML = majors.map(function (c) {
+      const noteVal = appState.majorFocusNotes[c.id] || '';
+      return `<div class="course-focus-row">
+        <div style="display:flex; align-items:center; gap: 8px;">
+          <span class="course-dot" style="background: var(${c.colorVar});"></span>
+          <strong style="font-size:0.9375rem;">${escapeHtml(c.name)}</strong>
+        </div>
+        <div>
+          <label class="label" for="focus-note-${escapeHtml(c.id)}" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">Current focus for ${escapeHtml(c.name)}</label>
+          <input type="text" id="focus-note-${escapeHtml(c.id)}" class="field-input" value="${escapeHtml(noteVal)}" placeholder="Current chapter or weakest sub-topic…" onchange="updateMajorFocusNote('${escapeHtml(c.id)}', this.value)">
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Cisco modules checklist
+  const ciscoListEl = document.getElementById('cisco-module-list');
+  const ciscoProgEl = document.getElementById('cisco-progress-label');
+  if (ciscoListEl) {
+    let doneCount = 0;
+    ciscoListEl.innerHTML = appState.ciscoModules.map(function (m) {
+      if (m.done) doneCount += 1;
+      return `<li class="checklist-item">
+        <input type="checkbox" class="checklist-checkbox" id="chk-${m.id}" ${m.done ? 'checked' : ''} onchange="toggleCiscoModule('${m.id}')">
+        <label class="checklist-text" for="chk-${m.id}" style="cursor:pointer;">
+          <div class="checklist-title ${m.done ? 'is-done' : ''}"><strong>${m.num}:</strong> ${escapeHtml(m.title)}</div>
+          <div class="checklist-sub">${escapeHtml(m.sub)}</div>
+        </label>
+      </li>`;
+    }).join('');
+    if (ciscoProgEl) ciscoProgEl.textContent = `${doneCount} / ${appState.ciscoModules.length} modules`;
+  }
+
+  // AI units checklist
+  const aiListEl = document.getElementById('ai-unit-list');
+  const aiProgEl = document.getElementById('ai-progress-label');
+  if (aiListEl) {
+    let aiDone = 0;
+    aiListEl.innerHTML = appState.aiUnits.map(function (u) {
+      if (u.done) aiDone += 1;
+      return `<li class="checklist-item">
+        <input type="checkbox" class="checklist-checkbox" id="chk-${u.id}" ${u.done ? 'checked' : ''} onchange="toggleAiUnit('${u.id}')">
+        <label class="checklist-text" for="chk-${u.id}" style="cursor:pointer;">
+          <div class="checklist-title ${u.done ? 'is-done' : ''}">${escapeHtml(u.title)}</div>
+          <div class="checklist-sub">${escapeHtml(u.sub)}</div>
+        </label>
+      </li>`;
+    }).join('');
+    if (aiProgEl) aiProgEl.textContent = `${aiDone} / ${appState.aiUnits.length} units`;
+  }
+}
+
+function renderViewVisibility() {
+  const weekView = document.getElementById('week-view');
+  const agendaView = document.getElementById('agenda-view');
+  const btnWeek = document.getElementById('view-btn-week');
+  const btnAgenda = document.getElementById('view-btn-agenda');
+  const breaksChk = document.getElementById('toggle-breaks');
+
+  if (weekView && agendaView) {
+    weekView.classList.toggle('is-hidden', appState.viewMode !== 'week');
+    agendaView.classList.toggle('is-hidden', appState.viewMode !== 'agenda');
+  }
+  if (btnWeek && btnAgenda) {
+    btnWeek.classList.toggle('is-active', appState.viewMode === 'week');
+    btnAgenda.classList.toggle('is-active', appState.viewMode === 'agenda');
+  }
+  if (breaksChk) {
+    breaksChk.checked = !!appState.showBreaks;
+  }
+
+  // Curriculum sub-tabs
+  const tabs = ['majors', 'cisco', 'ai'];
+  tabs.forEach(function (t) {
+    const tabBtn = document.getElementById('cur-tab-' + t);
+    const tabPanel = document.getElementById('cur-panel-' + t);
+    if (tabBtn) tabBtn.classList.toggle('is-active', appState.activeCurriculumTab === t);
+    if (tabPanel) tabPanel.style.display = appState.activeCurriculumTab === t ? 'block' : 'none';
+  });
+}
+
+function renderAll() {
+  renderMetrics();
+  renderFilterAndAllocation();
+  renderWeekGrid();
+  renderAgendaView();
+  renderCurriculumPanels();
+  renderViewVisibility();
+}
+
+// Interactive Handlers (Hoisted function declarations)
+function setViewMode(mode) {
+  appState.viewMode = mode;
+  persistState();
+  renderViewVisibility();
+}
+
+function setAgendaDay(dayId) {
+  appState.activeAgendaDay = dayId;
+  persistState();
+  renderAgendaView();
+}
+
+function toggleBreakRows(checked) {
+  appState.showBreaks = !!checked;
+  persistState();
+  renderWeekGrid();
+  renderAgendaView();
+}
+
+function setCourseFilter(courseId) {
+  appState.activeFilterCourseId = courseId;
+  persistState();
+  renderFilterAndAllocation();
+  renderWeekGrid();
+  renderAgendaView();
+}
+
+function setCurriculumTab(tabId) {
+  appState.activeCurriculumTab = tabId;
+  persistState();
+  renderViewVisibility();
+}
+
+function setSaturdayFocus(courseId) {
+  lastUndoSnapshot = cloneStateSnapshot();
+  appState.saturdayFocusCourseId = courseId;
+  const satMorning = appState.sessions.find(function (s) { return s.day === 'Sat' && s.slotId === 'morning'; });
+  if (satMorning) {
+    satMorning.courseId = courseId;
+    satMorning.isWeakestSlot = true;
+  }
+  persistState();
+  renderAll();
+  const c = getCourseById(courseId);
+  showBanner(`Saturday Morning updated to Weakest Major Topic: ${c.name}.`, 'info', true);
+}
+
+function toggleSessionComplete(sessionId) {
+  const session = appState.sessions.find(function (s) { return s.id === sessionId; });
+  if (!session) return;
+  session.completed = !session.completed;
+  persistState();
+  renderMetrics();
+  renderWeekGrid();
+  renderAgendaView();
+}
+
+function toggleOptionalSession(sessionId) {
+  const session = appState.sessions.find(function (s) { return s.id === sessionId; });
+  if (!session) return;
+  session.optionalEnabled = session.optionalEnabled === false ? true : false;
+  persistState();
+  renderAll();
+}
+
+function removeSession(sessionId) {
+  const idx = appState.sessions.findIndex(function (s) { return s.id === sessionId; });
+  if (idx === -1) return;
+  lastUndoSnapshot = cloneStateSnapshot();
+  const removed = appState.sessions[idx];
+  const course = getCourseById(removed.courseId);
+  appState.sessions.splice(idx, 1);
+  persistState();
+  renderAll();
+  showBanner(`Removed ${course.name} from ${removed.day} ${removed.slotId}.`, 'info', true);
+}
+
+function clearCompletedMarks() {
+  lastUndoSnapshot = cloneStateSnapshot();
+  appState.sessions.forEach(function (s) { s.completed = false; });
+  persistState();
+  renderAll();
+  showBanner(`Cleared completion checkmarks for a fresh week.`, 'info', true);
+}
+
+function handleResetTimetable(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = 'Click again to reset';
+    setTimeout(function () {
+      if (btn && btn.dataset.armed === 'true') {
+        btn.dataset.armed = 'false';
+        btn.textContent = 'Reset default';
+      }
+    }, 4000);
+    return;
+  }
+  btn.dataset.armed = 'false';
+  btn.textContent = 'Reset default';
+  lastUndoSnapshot = cloneStateSnapshot();
+  appState.courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+  appState.sessions = createDefaultSessions();
+  appState.saturdayFocusCourseId = 'thermo';
+  appState.activeFilterCourseId = 'all';
+  persistState();
+  renderAll();
+  showBanner(`Restored default spaced weekly timetable.`, 'info', true);
+}
+
+// Composer (Add / Edit / Reschedule)
+function openAddSessionForm(presetDay, presetSlot) {
+  const composer = document.getElementById('session-composer');
+  const idInput = document.getElementById('edit-session-id');
+  const heading = document.getElementById('composer-heading');
+  const submitBtn = document.getElementById('composer-submit-btn');
+  const dayEl = document.getElementById('form-day');
+  const slotEl = document.getElementById('form-slot');
+  const courseEl = document.getElementById('form-course');
+  const hoursEl = document.getElementById('form-hours');
+  const timeEl = document.getElementById('form-time-label');
+  const methodEl = document.getElementById('form-method');
+  const notesEl = document.getElementById('form-notes');
+  const errEl = document.getElementById('composer-error');
+
+  if (!composer || !idInput || !dayEl || !slotEl || !courseEl || !hoursEl || !timeEl || !methodEl || !notesEl) return;
+
+  renderCurriculumPanels();
+  idInput.value = '';
+  if (heading) heading.innerHTML = `Add a new <strong>study session</strong>`;
+  if (submitBtn) submitBtn.textContent = 'Add to timetable';
+  if (errEl) errEl.textContent = '';
+
+  dayEl.value = presetDay || 'Sun';
+  slotEl.value = presetSlot || 'morning';
+  const slotObj = SLOTS.find(function (sl) { return sl.id === slotEl.value; });
+  timeEl.value = slotObj ? slotObj.defaultTime : `8:00 AM – 10:00 AM`;
+  hoursEl.value = slotObj ? slotObj.defaultHours : 2;
+  notesEl.value = '';
+
+  const selectedCourse = getCourseById(courseEl.value);
+  if (selectedCourse && selectedCourse.defaultMethod) {
+    methodEl.value = selectedCourse.defaultMethod;
+  }
+
+  updateCollisionHint();
+  composer.classList.remove('is-hidden');
+  composer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function openEditSessionForm(sessionId) {
+  const session = appState.sessions.find(function (s) { return s.id === sessionId; });
+  if (!session) return;
+
+  const composer = document.getElementById('session-composer');
+  const idInput = document.getElementById('edit-session-id');
+  const heading = document.getElementById('composer-heading');
+  const submitBtn = document.getElementById('composer-submit-btn');
+  const dayEl = document.getElementById('form-day');
+  const slotEl = document.getElementById('form-slot');
+  const courseEl = document.getElementById('form-course');
+  const hoursEl = document.getElementById('form-hours');
+  const timeEl = document.getElementById('form-time-label');
+  const methodEl = document.getElementById('form-method');
+  const notesEl = document.getElementById('form-notes');
+  const errEl = document.getElementById('composer-error');
+
+  if (!composer || !idInput || !dayEl || !slotEl || !courseEl || !hoursEl || !timeEl || !methodEl || !notesEl) return;
+
+  renderCurriculumPanels();
+  idInput.value = session.id;
+  if (heading) heading.innerHTML = `Edit or <strong>reschedule session</strong>`;
+  if (submitBtn) submitBtn.textContent = 'Save changes';
+  if (errEl) errEl.textContent = '';
+
+  dayEl.value = session.day;
+  slotEl.value = session.slotId;
+  courseEl.value = session.courseId;
+  hoursEl.value = session.hours;
+  timeEl.value = session.timeLabel;
+  if (session.method) methodEl.value = session.method;
+  notesEl.value = session.notes || '';
+
+  updateCollisionHint();
+  composer.classList.remove('is-hidden');
+  composer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeComposer() {
+  const composer = document.getElementById('session-composer');
+  if (composer) composer.classList.add('is-hidden');
+}
+
+function handleSlotSelectChange() {
+  const slotEl = document.getElementById('form-slot');
+  const timeEl = document.getElementById('form-time-label');
+  if (!slotEl || !timeEl) return;
+  const slotObj = SLOTS.find(function (sl) { return sl.id === slotEl.value; });
+  if (slotObj) timeEl.value = slotObj.defaultTime;
+  updateCollisionHint();
+}
+
+function handleCourseSelectChange() {
+  const courseEl = document.getElementById('form-course');
+  const methodEl = document.getElementById('form-method');
+  if (!courseEl || !methodEl) return;
+  const course = getCourseById(courseEl.value);
+  if (course && course.defaultMethod) {
+    methodEl.value = course.defaultMethod;
+  }
+}
+
+function updateCollisionHint() {
+  const dayEl = document.getElementById('form-day');
+  const slotEl = document.getElementById('form-slot');
+  const idEl = document.getElementById('edit-session-id');
+  const hintEl = document.getElementById('composer-collision-hint');
+  if (!dayEl || !slotEl || !idEl || !hintEl) return;
+
+  const existing = appState.sessions.filter(function (s) {
+    return s.day === dayEl.value && s.slotId === slotEl.value && s.id !== idEl.value;
+  });
+  if (existing.length > 0) {
+    hintEl.textContent = `Note: ${existing.length} session already in ${dayEl.value} ${slotEl.value} (will stack alongside).`;
+  } else {
+    hintEl.textContent = '';
+  }
+}
+
+function saveSessionForm(event) {
+  event.preventDefault();
+  const idEl = document.getElementById('edit-session-id');
+  const dayEl = document.getElementById('form-day');
+  const slotEl = document.getElementById('form-slot');
+  const courseEl = document.getElementById('form-course');
+  const hoursEl = document.getElementById('form-hours');
+  const timeEl = document.getElementById('form-time-label');
+  const methodEl = document.getElementById('form-method');
+  const notesEl = document.getElementById('form-notes');
+  const errEl = document.getElementById('composer-error');
+
+  if (!dayEl || !slotEl || !courseEl || !hoursEl || !timeEl || !methodEl || !notesEl) return;
+
+  const hoursVal = parseFloat(hoursEl.value);
+  if (isNaN(hoursVal) || hoursVal < 0.5 || hoursVal > 4) {
+    if (errEl) errEl.textContent = `Duration must be between 0.5 and 4.0 hours.`;
+    return;
+  }
+  const timeText = timeEl.value.trim();
+  if (!timeText) {
+    if (errEl) errEl.textContent = `Please provide a time window (e.g., 8:00 AM – 10:00 AM).`;
+    return;
+  }
+
+  lastUndoSnapshot = cloneStateSnapshot();
+  const editId = idEl ? idEl.value : '';
+
+  if (editId) {
+    const existing = appState.sessions.find(function (s) { return s.id === editId; });
+    if (existing) {
+      existing.day = dayEl.value;
+      existing.slotId = slotEl.value;
+      existing.courseId = courseEl.value;
+      existing.hours = hoursVal;
+      existing.timeLabel = timeText;
+      existing.method = methodEl.value;
+      existing.notes = notesEl.value.trim();
+      if (existing.isWeakestSlot && (existing.day !== 'Sat' || existing.slotId !== 'morning')) {
+        existing.isWeakestSlot = false;
+      }
+      showBanner(`Updated ${getCourseById(existing.courseId).name} (${existing.day} ${existing.slotId}).`, 'info', true);
+    }
+  } else {
+    const newSession = {
+      id: 's-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      day: dayEl.value,
+      slotId: slotEl.value,
+      courseId: courseEl.value,
+      timeLabel: timeText,
+      hours: hoursVal,
+      method: methodEl.value,
+      notes: notesEl.value.trim(),
+      completed: false
+    };
+    appState.sessions.push(newSession);
+    showBanner(`Added ${getCourseById(newSession.courseId).name} to ${newSession.day} ${newSession.slotId}.`, 'info', true);
+  }
+
+  closeComposer();
+  persistState();
+  renderAll();
+}
+
+// Drag & Drop Rescheduling
+function handleDragStart(event, sessionId) {
+  dragSessionId = sessionId;
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', sessionId);
+  }
+}
+
+function handleDragEnd() {
+  dragSessionId = null;
+  document.querySelectorAll('.slot-cell.is-drag-over').forEach(function (el) {
+    el.classList.remove('is-drag-over');
+  });
+}
+
+function handleDragOver(event) {
+  event.preventDefault();
+  if (event.currentTarget) {
+    event.currentTarget.classList.add('is-drag-over');
+  }
+}
+
+function handleDragLeave(event) {
+  if (event.currentTarget) {
+    event.currentTarget.classList.remove('is-drag-over');
+  }
+}
+
+function handleDrop(event, targetDay, targetSlotId) {
+  event.preventDefault();
+  if (event.currentTarget) {
+    event.currentTarget.classList.remove('is-drag-over');
+  }
+  const sourceId = dragSessionId || (event.dataTransfer ? event.dataTransfer.getData('text/plain') : '');
+  if (!sourceId) return;
+
+  const sourceSession = appState.sessions.find(function (s) { return s.id === sourceId; });
+  if (!sourceSession) return;
+  if (sourceSession.day === targetDay && sourceSession.slotId === targetSlotId) return;
+
+  lastUndoSnapshot = cloneStateSnapshot();
+
+  const targetSession = appState.sessions.find(function (s) {
+    return s.day === targetDay && s.slotId === targetSlotId && s.id !== sourceId;
+  });
+
+  const oldDay = sourceSession.day;
+  const oldSlot = sourceSession.slotId;
+
+  if (targetSession) {
+    // Swap positions
+    targetSession.day = oldDay;
+    targetSession.slotId = oldSlot;
+    const oldSlotObj = SLOTS.find(function (sl) { return sl.id === oldSlot; });
+    if (oldSlotObj && !targetSession.isOptional) targetSession.timeLabel = oldSlotObj.defaultTime;
+
+    sourceSession.day = targetDay;
+    sourceSession.slotId = targetSlotId;
+    const newSlotObj = SLOTS.find(function (sl) { return sl.id === targetSlotId; });
+    if (newSlotObj && !sourceSession.isOptional) sourceSession.timeLabel = newSlotObj.defaultTime;
+
+    showBanner(`Swapped ${getCourseById(sourceSession.courseId).shortName} (${targetDay} ${targetSlotId}) with ${getCourseById(targetSession.courseId).shortName} (${oldDay} ${oldSlot}).`, 'info', true);
+  } else {
+    // Move to empty slot
+    sourceSession.day = targetDay;
+    sourceSession.slotId = targetSlotId;
+    const newSlotObj = SLOTS.find(function (sl) { return sl.id === targetSlotId; });
+    if (newSlotObj && !sourceSession.isOptional) sourceSession.timeLabel = newSlotObj.defaultTime;
+    if (sourceSession.isWeakestSlot && (targetDay !== 'Sat' || targetSlotId !== 'morning')) {
+      sourceSession.isWeakestSlot = false;
+    }
+    showBanner(`Moved ${getCourseById(sourceSession.courseId).shortName} to ${targetDay} ${targetSlotId}.`, 'info', true);
+  }
+
+  persistState();
+  renderAll();
+}
+
+// Curriculum Checklists & Custom Courses
+function toggleCiscoModule(modId) {
+  const mod = appState.ciscoModules.find(function (m) { return m.id === modId; });
+  if (!mod) return;
+  mod.done = !mod.done;
+  persistState();
+  renderCurriculumPanels();
+}
+
+function toggleAiUnit(unitId) {
+  const unit = appState.aiUnits.find(function (u) { return u.id === unitId; });
+  if (!unit) return;
+  unit.done = !unit.done;
+  persistState();
+  renderCurriculumPanels();
+}
+
+function updateMajorFocusNote(courseId, val) {
+  appState.majorFocusNotes[courseId] = val;
+  persistState();
+}
+
+function addCustomCourse(event) {
+  event.preventDefault();
+  const nameInput = document.getElementById('custom-course-name');
+  const catInput = document.getElementById('custom-course-cat');
+  if (!nameInput || !catInput) return;
+
+  const rawName = nameInput.value.trim();
+  if (!rawName) return;
+
+  const id = 'c-' + Date.now();
+  const shortName = rawName.length > 14 ? rawName.slice(0, 13) + '…' : rawName;
+
+  appState.courses.push({
+    id: id,
+    name: rawName,
+    shortName: shortName,
+    category: catInput.value,
+    colorVar: '--track-custom',
+    bgVar: '--track-custom-bg',
+    inkVar: '--track-custom-ink',
+    defaultMethod: catInput.value === 'major' ? `Active recall & problem sets` : `Tutorial & Python coding`
+  });
+
+  if (catInput.value === 'major') {
+    appState.majorFocusNotes[id] = '';
+  }
+
+  nameInput.value = '';
+  persistState();
+  renderAll();
+  showBanner(`Added "${rawName}" to your course list. Use "+ Add session" to schedule it.`, 'info', false);
+}
+
+// Export CSV
+function exportScheduleCSV() {
+  const rows = [['Day', 'Block', 'Time Window', 'Course/Track', 'Category', 'Hours', 'Study Method', 'Topic Notes', 'Status']];
+  const dayOrder = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
+  const slotOrder = { morning: 1, afternoon: 2, evening: 3 };
+
+  const sorted = getActiveSessions().slice().sort(function (a, b) {
+    if (dayOrder[a.day] !== dayOrder[b.day]) return dayOrder[a.day] - dayOrder[b.day];
+    return slotOrder[a.slotId] - slotOrder[b.slotId];
+  });
+
+  sorted.forEach(function (s) {
+    const c = getCourseById(s.courseId);
+    const dayObj = DAYS.find(function (d) { return d.id === s.day; });
+    const slotObj = SLOTS.find(function (sl) { return sl.id === s.slotId; });
+    rows.push([
+      dayObj ? dayObj.full : s.day,
+      slotObj ? slotObj.label : s.slotId,
+      s.timeLabel,
+      s.isWeakestSlot ? `Weakest Topic: ` + c.name : c.name,
+      c.category,
+      String(s.hours),
+      s.method || '',
+      s.notes || '',
+      s.completed ? 'Completed' : 'Planned'
+    ]);
+  });
+
+  const csvContent = rows.map(function (r) {
+    return r.map(function (cell) {
+      return '"' + String(cell).replace(/"/g, '""') + '"';
+    }).join(',');
+  }).join('\n');
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+    window.notebookAppApi.triggerFileDownload({
+      content: csvContent,
+      contentType: 'text/csv',
+      encoding: 'UTF-8',
+      filename: 'weekly-study-timetable.csv'
+    });
+    showBanner(`Exported weekly-study-timetable.csv.`, 'info', false);
+  } else {
+    // Standalone browser fallback: trigger native download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'weekly-study-timetable.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showBanner(`Exported weekly-study-timetable.csv (${sorted.length} sessions).`, 'info', false);
+  }
+}
+
+// Startup & State Restoration
+async function initApp() {
+  // Standalone browser: restore state from localStorage
+  try {
+    const saved = localStorage.getItem('studyTimetable_appState');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed.courses) && parsed.courses.length > 0) appState.courses = parsed.courses;
+      if (Array.isArray(parsed.sessions)) appState.sessions = parsed.sessions;
+      if (parsed.saturdayFocusCourseId) appState.saturdayFocusCourseId = parsed.saturdayFocusCourseId;
+      if (Array.isArray(parsed.ciscoModules) && parsed.ciscoModules.length > 0) appState.ciscoModules = parsed.ciscoModules;
+      if (Array.isArray(parsed.aiUnits) && parsed.aiUnits.length > 0) appState.aiUnits = parsed.aiUnits;
+      if (parsed.majorFocusNotes && typeof parsed.majorFocusNotes === 'object') appState.majorFocusNotes = parsed.majorFocusNotes;
+      if (typeof parsed.showBreaks === 'boolean') appState.showBreaks = parsed.showBreaks;
+      if (parsed.viewMode) appState.viewMode = parsed.viewMode;
+      if (parsed.activeAgendaDay) appState.activeAgendaDay = parsed.activeAgendaDay;
+      if (parsed.activeFilterCourseId) appState.activeFilterCourseId = parsed.activeFilterCourseId;
+      if (parsed.activeCurriculumTab) appState.activeCurriculumTab = parsed.activeCurriculumTab;
+    }
+  } catch (err) {
+    // Fall back to default pre-populated schedule
+  }
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === 'object') {
+        if (Array.isArray(saved.courses) && saved.courses.length > 0) appState.courses = saved.courses;
+        if (Array.isArray(saved.sessions)) appState.sessions = saved.sessions;
+        if (saved.saturdayFocusCourseId) appState.saturdayFocusCourseId = saved.saturdayFocusCourseId;
+        if (Array.isArray(saved.ciscoModules) && saved.ciscoModules.length > 0) appState.ciscoModules = saved.ciscoModules;
+        if (Array.isArray(saved.aiUnits) && saved.aiUnits.length > 0) appState.aiUnits = saved.aiUnits;
+        if (saved.majorFocusNotes && typeof saved.majorFocusNotes === 'object') appState.majorFocusNotes = saved.majorFocusNotes;
+        if (typeof saved.showBreaks === 'boolean') appState.showBreaks = saved.showBreaks;
+        if (saved.viewMode) appState.viewMode = saved.viewMode;
+        if (saved.activeAgendaDay) appState.activeAgendaDay = saved.activeAgendaDay;
+        if (saved.activeFilterCourseId) appState.activeFilterCourseId = saved.activeFilterCourseId;
+        if (saved.activeCurriculumTab) appState.activeCurriculumTab = saved.activeCurriculumTab;
+      }
+    } catch (err) {
+      // Fall back to default pre-populated schedule
+    }
+  }
+
+  // Attach change listener to composer day/slot for live collision hint
+  const formDay = document.getElementById('form-day');
+  if (formDay) formDay.addEventListener('change', updateCollisionHint);
+
+  renderAll();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
